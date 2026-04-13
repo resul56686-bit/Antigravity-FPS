@@ -45,7 +45,7 @@ let currentFOV = 75;
 const NORMAL_FOV = 75;
 const AIM_FOV = 30; // 75 / 2.5 = 30 (2.5x Zoom)
 const NORMAL_POS = new THREE.Vector3(0.2, -0.25, -0.4);
-const AIM_POS = new THREE.Vector3(0, -0.15, -0.25); // Merkezde, biraz daha yüze yakın
+const AIM_POS = new THREE.Vector3(0, -0.12, -0.25); // Nişangah yüksekliği -0.12 olarak ayarlandı
 
 // Lobby Interaction State
 let isDraggingChar = false;
@@ -1111,20 +1111,25 @@ function animate() {
     }
 
     // --- SİLAH YAKINLAŞTIRMA (NİŞAN ALMA - ADS) LERP ---
-    if (isAiming && !isReloading) {
         currentFOV += (AIM_FOV - currentFOV) * 15 * delta;
         camera.children[0].position.lerp(AIM_POS, 15 * delta);
+        camera.children[0].rotation.y += (0 - camera.children[0].rotation.y) * 15 * delta; // Nişan alırken silahı düzleştir
         
-        // Ekrandaki CSS nişangahını gizle (Dürbün camı kullanmak için)
+        // CSS nişangahını dürbün içinde de göster
         const ch = document.querySelector('.crosshair-container');
-        if(ch) ch.style.opacity = '0';
+        if(ch) ch.style.opacity = '1.0';
+        if(ch) ch.style.transform = 'translate(-50%, -50%) scale(0.6)'; // Dürbün içinde biraz daha küçük görünsün (isteğe bağlı)
     } else if (!isReloading) {
         currentFOV += (NORMAL_FOV - currentFOV) * 15 * delta;
         camera.children[0].position.lerp(NORMAL_POS, 15 * delta);
+        camera.children[0].rotation.y += (0.05 - camera.children[0].rotation.y) * 15 * delta; // Bel hizasına dönerken hafif yan duruş
         
-        // CSS nişangahını geri getir
+        // CSS nişangahını normal boyutuna getir
         const ch = document.querySelector('.crosshair-container');
-        if(ch) ch.style.opacity = '0.8';
+        if(ch) {
+            ch.style.opacity = '0.8';
+            ch.style.transform = 'translate(-50%, -50%) scale(1.0)';
+        }
     }
     
     // Uygula
