@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Antigravity Elite FPS | Lobby Room</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="gaming-theme">
+
+    <div id="particle-container"></div>
+
+    <!-- Login Screen -->
+    <div id="login-screen" class="screen hidden">
+        <div class="login-box glass">
+            <h1 class="glitch" id="auth-title">GİRİŞ YAP</h1>
+            
+            <div class="auth-tabs">
+                <button id="tab-login" class="auth-tab active">GİRİŞ</button>
+                <button id="tab-register" class="auth-tab">KAYIT</button>
+            </div>
+
+            <p id="auth-desc">Operasyon bölgesine dönmek için kimliğini doğrula.</p>
+            <div class="input-group">
+                <input type="text" id="player-name-input" placeholder="İSİM..." maxlength="12">
+                <input type="password" id="player-pass-input" placeholder="ŞİFRE..." maxlength="16">
+                <span id="login-error-msg" class="login-error hidden">Böyle bir hesap bulunamadı</span>
+            </div>
+            <button id="confirm-login-btn" class="btn btn-primary">ONAYLA</button>
+        </div>
+    </div>
+
+    <!-- Lobby Screen -->
+    <div id="lobby-screen" class="screen hidden">
+        
+        <!-- Background Overlay (Bordo Gradient will be in CSS) -->
+        <div class="lobby-bg-overlay"></div>
+
+        <!-- Market Modal (Premium Glass + Orange Neon) -->
+        <div id="market-modal" class="market-modal hidden">
+            <button id="close-market-btn" class="close-market-btn">X</button>
+            <div class="market-header">
+                <h2>SİLAH MARKETİ</h2>
+            </div>
+            <div class="market-content">
+                <p class="no-items">Şu anda sunucu bağlantısı kapalı. Öğe bulunamadı.</p>
+            </div>
+        </div>
+
+        <!-- Top Left: New XP Bar Style -->
+        <div class="top-left">
+            <div class="player-card glass-minimal">
+                <div class="player-info" style="display: flex; justify-content: space-between; align-items: center;">
+                    <span id="display-player-name" class="p-name">OYUNCU</span>
+                    <button id="logout-btn" class="btn-square btn-blue" style="padding: 5px 10px; font-size: 0.7rem; margin-left: 20px; background: var(--neon-red);">ÇIKIŞ</button>
+                </div>
+                <!-- Stage 4: XP Bar with Level -->
+                <div class="xp-level-container">
+                    <div class="level-badge">LVL <span id="display-level">1</span></div>
+                    <div class="xp-bar-wrapper">
+                        <div class="xp-bar-bg">
+                            <div id="xp-bar-fill" class="xp-bar-fill" style="width: 0%;"></div>
+                            <span id="xp-text-overlay" class="xp-text-overlay">0 / 1000 XP</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Right: Economy System -->
+        <div class="top-right-economy">
+            <div class="economy-box">
+                <span class="eco-icon">💵</span>
+                <span id="display-money" class="eco-value">0</span>
+            </div>
+            <div class="economy-box">
+                <span class="eco-icon">💎</span>
+                <span id="display-diamonds" class="eco-value">0</span>
+            </div>
+        </div>
+
+        <!-- Center: Interaction Character Container -->
+        <div id="lobby-char-container" class="lobby-center">
+            <!-- Three.js Lobby Character will be rendered here -->
+            <div class="char-loader">KARAKTER YÜKLENİYOR...</div>
+        </div>
+
+        <!-- Bottom Left: Yellow Market & Blue Friends -->
+        <div class="bottom-left-group">
+            <!-- Market Button -->
+            <div class="btn-group">
+                <div class="icon-above"><i class="fas fa-store"></i></div> <!-- Market Emoji/Icon -->
+                <button id="market-btn" class="btn btn-square btn-yellow">MARKET</button>
+            </div>
+            
+            <!-- Add Friend Button -->
+            <div class="btn-group">
+                <div class="icon-above icon-friends">
+                    <i class="fas fa-users"></i><i class="fas fa-plus-circle mini-plus"></i>
+                </div>
+                <button id="friend-btn" class="btn btn-square btn-blue">ARKADAŞ EKLE</button>
+            </div>
+        </div>
+
+        <!-- Bottom Right: Play Button (Automatic Online) -->
+        <div class="bottom-right">
+            <button id="play-btn" class="btn-play">
+                <span class="play-text">OYNA <span style="font-size: 1rem;">▶</span></span>
+                <span class="play-sub">SİMÜLASYONA GİRİŞ</span>
+            </button>
+        </div>
+
+    </div>
+
+    <div id="game-container"></div>
+    <div id="ui-layer" class="hidden" style="pointer-events: none;">
+        
+        <!-- CSS Crosshair -->
+        <div class="crosshair-container">
+            <div class="ch-line ch-top"></div>
+            <div class="ch-line ch-bottom"></div>
+            <div class="ch-line ch-left"></div>
+            <div class="ch-line ch-right"></div>
+        </div>
+        
+        <!-- Bottom Left: HUD (Health + Ammo) -->
+        <div class="bottom-left-health">
+            <div class="health-badge">HP</div>
+            <div class="health-bar-bg">
+                <div id="health-bar-fill" class="health-bar-fill" style="width: 100%;"></div>
+                <span id="health-text" class="health-text-overlay">100 / 100</span>
+            </div>
+            
+            <div class="ammo-badge" style="background: rgba(0,0,0,0.8); color: #fff; padding: 10px 15px; border-radius: 8px; font-family: 'Orbitron', sans-serif; font-weight: 800; border: 2px solid rgba(255, 255, 255, 0.2); margin-left: 10px; display: flex; gap: 10px; align-items: center;">
+                <span style="color: var(--neon-blue);">MERMİ:</span>
+                <span id="current-ammo" style="font-size: 1.2rem; text-shadow: 0 0 5px var(--neon-blue);">30</span>
+                <span style="opacity: 0.6; font-size: 0.9rem;">/ <span id="reserve-ammo">90</span></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pause Menu (ESC) -->
+    <div id="pause-menu" class="screen hidden" style="background: rgba(0,0,0,0.8); z-index: 500; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; pointer-events: auto;">
+        <h1 class="glitch" style="font-size: 4rem;">DURAKLATILDI</h1>
+        <div style="display: flex; gap: 20px; font-family: 'Orbitron', sans-serif;">
+            <button id="pause-lobby-btn" style="padding: 15px 40px; border: 2px solid var(--neon-red); background: rgba(255, 60, 60, 0.1); color: var(--neon-red); font-size: 1.2rem; cursor: pointer; border-radius: 4px; font-weight: 800; transition: 0.3s; text-shadow: 0 0 5px rgba(255,60,60,0.5);">LOBİ</button>
+            <button id="pause-resume-btn" style="padding: 15px 40px; border: 2px solid var(--neon-blue); background: rgba(0, 242, 255, 0.1); color: var(--neon-blue); font-size: 1.2rem; cursor: pointer; border-radius: 4px; font-weight: 800; transition: 0.3s; text-shadow: 0 0 5px rgba(0,242,255,0.5);">OYUNA DÖN</button>
+        </div>
+    </div>
+
+    <!-- Death Screen (ELENDİN) -->
+    <div id="death-screen" class="screen hidden" style="background: rgba(40, 0, 0, 0.95); z-index: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; pointer-events: auto;">
+        <h1 style="font-size: 5rem; color: #ff3c3c; text-shadow: 0 0 20px rgba(255,60,60,0.8); font-family: 'Orbitron', sans-serif; letter-spacing: 10px;">ELENDİN</h1>
+        <p style="font-family: 'Orbitron', sans-serif; font-size: 1.5rem; color: #fff;">Yeniden doğmak için bekleniyor...</p>
+        <div id="respawn-timer" style="font-size: 4rem; color: #fff; font-family: 'Orbitron', sans-serif; font-weight: 900;">5</div>
+        <button id="respawn-btn" class="hidden" style="padding: 20px 60px; border: 3px solid #fff; background: transparent; color: #fff; font-size: 1.8rem; cursor: pointer; border-radius: 4px; font-family: 'Orbitron', sans-serif; font-weight: 900; transition: 0.3s;">YENİDEN DOĞ</button>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.158.0/three.min.js"></script>
+    <script src="https://unpkg.com/peerjs@1.4.7/dist/peerjs.min.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
